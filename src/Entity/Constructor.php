@@ -13,14 +13,14 @@ class Constructor
 {
     // Importer le trait des dates de création et de mise à jour
     use DateTrait;
-    
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
     #[ORM\Column(length: 20)]
-    private ?string $name = null;
+    private string $name;
 
     /**
      * @var Collection<int, AirplaneModel>
@@ -38,7 +38,7 @@ class Constructor
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -60,7 +60,7 @@ class Constructor
 
     public function addAirplaneModel(AirplaneModel $airplaneModel): static
     {
-        if (!$this->airplaneModels->contains($airplaneModel)) {
+        if (! $this->airplaneModels->contains($airplaneModel)) {
             $this->airplaneModels->add($airplaneModel);
             $airplaneModel->setConstructor($this);
         }
@@ -70,12 +70,7 @@ class Constructor
 
     public function removeAirplaneModel(AirplaneModel $airplaneModel): static
     {
-        if ($this->airplaneModels->removeElement($airplaneModel)) {
-            // set the owning side to null (unless already changed)
-            if ($airplaneModel->getConstructor() === $this) {
-                $airplaneModel->setConstructor(null);
-            }
-        }
+        $this->airplaneModels->removeElement($airplaneModel);
 
         return $this;
     }

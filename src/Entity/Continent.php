@@ -19,7 +19,7 @@ class Continent
     private ?int $id = null;
 
     #[ORM\Column(length: 10)]
-    private ?string $name = null;
+    private string $name;
 
     /**
      * @var Collection<int, Country>
@@ -37,7 +37,7 @@ class Continent
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -59,7 +59,7 @@ class Continent
 
     public function addCountry(Country $country): static
     {
-        if (!$this->countries->contains($country)) {
+        if (! $this->countries->contains($country)) {
             $this->countries->add($country);
             $country->setContinent($this);
         }
@@ -69,12 +69,7 @@ class Continent
 
     public function removeCountry(Country $country): static
     {
-        if ($this->countries->removeElement($country)) {
-            // set the owning side to null (unless already changed)
-            if ($country->getContinent() === $this) {
-                $country->setContinent(null);
-            }
-        }
+        $this->countries->removeElement($country);
 
         return $this;
     }

@@ -2,20 +2,27 @@
 
 namespace App\Security\Voter;
 
+use App\Entity\Reservation;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * @extends Voter<string, Reservation>
+ */
 final class ReservationVoter extends Voter
 {
     public const EDIT = 'RESERVATION_EDIT';
+
     public const VIEW = 'RESERVATION_VIEW';
 
     // Injection de dépendances
     public function __construct(
-        private AccessDecisionManagerInterface $accessDecisionManager
-    ) {}
+        private readonly AccessDecisionManagerInterface $accessDecisionManager
+    ) {
+    }
+
     protected function supports(string $attribute, mixed $subject): bool
     {
         // replace with your own logic
@@ -30,7 +37,7 @@ final class ReservationVoter extends Voter
 
         // dd($subject->getPassenger()->getEmail() === $user->getEmail());
         // if the user is anonymous, do not grant access
-        if (!$user instanceof UserInterface) {
+        if (! $user instanceof UserInterface) {
             return false;
         }
 
@@ -38,7 +45,7 @@ final class ReservationVoter extends Voter
         switch ($attribute) {
             case self::EDIT:
                 // si l'utilisateur est un ADMIN ou propriétaire de la réservation, il a la permission de modifier une réservation
-                if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN']) || $subject->getPassenger()->getEmail() === $user->getEmail()) {
+                if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN']) || $subject->getPassenger()->getEmail() === $user->getUserIdentifier()) {
                     return true;
                 }
                 break;
@@ -47,7 +54,7 @@ final class ReservationVoter extends Voter
                 // si l'utilisateur est un ADMIN ou propriétaire de la réservation, il a la permission de regarder une réservation
                 if (
                     $this->accessDecisionManager->decide($token, ['ROLE_ADMIN'])
-                    || $subject->getPassenger()->getEmail() === $user->getEmail()
+                    || $subject->getPassenger()->getEmail() === $user->getUserIdentifier()
                 ) {
                     return true;
                 }

@@ -9,8 +9,9 @@ class PNRGenerationService
 {
     // Injection de dépendances
     public function __construct(
-        private ReservationRepository $reservationRepository
-    ) {}
+        private readonly ReservationRepository $reservationRepository
+    ) {
+    }
 
     public function attributePNRNumber(): string
     {
@@ -18,8 +19,8 @@ class PNRGenerationService
         do { // executer la boucle au moins une fois
             $pnr = bin2hex(random_bytes(3));
 
-            $isPNRexist =  $this->reservationRepository->findOneBy([
-                'passengerNameRecord' => $pnr
+            $isPNRexist = $this->reservationRepository->findOneBy([
+                'passengerNameRecord' => $pnr,
             ]);
 
             // if (!$isPNRexist) {

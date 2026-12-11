@@ -3,9 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\Country;
-use Doctrine\ORM\AbstractQuery;
-use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<Country>
@@ -43,7 +42,10 @@ class CountryRepository extends ServiceEntityRepository
     //    }
 
     // Requête personnalisée pour trouver un pays à l'aide de son nom
-    public function findCountryByName(string $countryName)
+    /**
+     * @return array{id: int, name: string}|null
+     */
+    public function findCountryByName(string $countryName): ?array
     {
         return $this->createQueryBuilder('c')
             ->select(['c.id', 'c.name']) // nettoyer la récupération pour qu'il y ait uniquement l'ID et le nom du pays une fois trouvé

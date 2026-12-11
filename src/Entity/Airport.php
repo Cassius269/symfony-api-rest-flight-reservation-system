@@ -42,11 +42,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             input: AirportRequestDto::class, // support des données envoyés côtés clients
             processor: InsertAirportStateProcessor::class // traitement personnalisé pour la création d'un nouvel aéroport
         ),
-        new Patch( // endpoint pour mettre à jour un aéroport 
+        new Patch( // endpoint pour mettre à jour un aéroport
             input: AirportRequestDto::class,
             processor: UpdateAirportProcessor::class
         ),
-        new Delete() // endpoint pour supprimer une ressource aéroport à l'aide de son ID
+        new Delete(), // endpoint pour supprimer une ressource aéroport à l'aide de son ID
     ]
 )]
 class Airport
@@ -59,7 +59,7 @@ class Airport
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 40)]
+    #[ORM\Column(length: 40, nullable: false)]
     #[Assert\NotBlank(message: 'Le nom de l\'aéroport est obligatoire')]
     #[Assert\Length(
         min: 10,
@@ -67,20 +67,20 @@ class Airport
         minMessage: 'Le nom de l\'aéroport doit être composé de plus de 10 caractères minimum',
         maxMessage: 'Le nom de l\'aéroport doit avoir moins de 40 caractères'
     )]
-    private ?string $name = null;
+    private string $name;
 
-    #[ORM\Column(length: 3)]
-    #[Assert\NotBlank(message: "Le code IATA est obligatoire")]
+    #[ORM\Column(length: 3, nullable: false)]
+    #[Assert\NotBlank(message: 'Le code IATA est obligatoire')]
     #[Assert\Length(
         exactly: 3, // le nombre exact de caractères à entrer
         exactMessage: 'Le code IATA est composé de 3 caractères',
     )]
-    private ?string $iataCode = null;
+    private string $iataCode;
 
     #[ORM\ManyToOne(inversedBy: 'airports')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: 'La ville où se trouve l\'aéroport est obligatoire')]
-    private ?City $city = null;
+    private City $city;
 
     public function getId(): ?int
     {

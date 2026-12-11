@@ -2,24 +2,24 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Patch;
-use App\Entity\Trait\DateTrait;
-use ApiPlatform\Metadata\Delete;
-use Doctrine\ORM\Mapping as ORM;
-use App\Dto\AirplaneModelRequestDto;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use App\State\AirplaneModelStateProvider;
-use App\State\AirplaneModelStateProcessor;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Dto\AirplaneModelRequestDto;
+use App\Entity\Trait\DateTrait;
 use App\Repository\AirplaneModelRepository;
+use App\State\AirplaneModelStateProcessor;
+use App\State\AirplaneModelStateProvider;
+use App\State\CustomAirplanesGetCollectionStateProvider;
 use App\State\UpdateAirplaneModelProcessor;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
-use Symfony\Component\Validator\Constraints as Assert;
-use App\State\CustomAirplaneGetCollectionStateProvider;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AirplaneModelRepository::class)]
 #[UniqueEntity(
@@ -37,7 +37,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
         new GetCollection( // obtenir toutes les ressources de type avion se trouvant dans le serveur
             paginationEnabled: true, // activer la pagination des ressources Avions
             paginationItemsPerPage: 10, // 10 ressources avions affichées par page
-            provider: CustomAirplaneGetCollectionStateProvider::class
+            provider: CustomAirplanesGetCollectionStateProvider::class
         ),
         new Post(
             // créer une nouvelle ressource de type Avion à l'aide de son ID
@@ -64,7 +64,7 @@ class AirplaneModel
     // #[Groups(['airplane:read'])]
     private ?int $id = null;
 
-    #[ORM\Column(length: 12)]
+    #[ORM\Column(length: 12, nullable: true)]
     #[Assert\NotBlank(message: 'Le modèle de l\'avion doit être renseigné')]
     #[Assert\Length(
         max: 12,
@@ -73,10 +73,10 @@ class AirplaneModel
     // #[Groups(['airplane:write'])]
     private ?string $model = null; // le modele officiel donné par le fabricant de l'avion
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: false)]
     #[Assert\Positive(message: 'La capacité de l\'avion doit être un nombre supérieur à zéro')]
     // #[Groups(['airplane:write'])]
-    private ?int $capacity = null;
+    private int $capacity;
 
     /**
      * @var Collection<int, Airplane>
@@ -86,7 +86,7 @@ class AirplaneModel
 
     #[ORM\ManyToOne(inversedBy: 'airplaneModels')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Constructor $constructor = null;
+    private Constructor $constructor;
 
     public function __construct()
     {
@@ -103,14 +103,14 @@ class AirplaneModel
         return $this->model;
     }
 
-    public function setModel(string $model): static
+    public function setModel(?string $model): static
     {
         $this->model = $model;
 
         return $this;
     }
 
-    public function getCapacity(): ?int
+    public function getCapacity(): int
     {
         return $this->capacity;
     }
@@ -132,7 +132,7 @@ class AirplaneModel
 
     public function addAirplane(Airplane $airplane): static
     {
-        if (!$this->airplanes->contains($airplane)) {
+        if (! $this->airplanes->contains($airplane)) {
             $this->airplanes->add($airplane);
             $airplane->setAirplaneModel($this);
         }
@@ -142,22 +142,17 @@ class AirplaneModel
 
     public function removeAirplane(Airplane $airplane): static
     {
-        if ($this->airplanes->removeElement($airplane)) {
-            // set the owning side to null (unless already changed)
-            if ($airplane->getAirplaneModel() === $this) {
-                $airplane->setAirplaneModel(null);
-            }
-        }
+        $this->airplanes->removeElement($airplane);
 
         return $this;
     }
 
-    public function getConstructor(): ?Constructor
+    public function getConstructor(): Constructor
     {
         return $this->constructor;
     }
 
-    public function setConstructor(?Constructor $constructor): static
+    public function setConstructor(Constructor $constructor): static
     {
         $this->constructor = $constructor;
 

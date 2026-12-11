@@ -3,7 +3,6 @@
 namespace App\Factory;
 
 use App\Entity\Airport;
-use App\Factory\CityFactory;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
@@ -16,7 +15,9 @@ final class AirportFactory extends PersistentObjectFactory
      *
      * @todo inject services if required
      */
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     #[\Override]
     public static function class(): string

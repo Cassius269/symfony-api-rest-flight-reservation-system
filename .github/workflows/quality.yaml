@@ -1,0 +1,43 @@
+name: Quality Analysis
+on:
+    workflow_call:
+    push:
+        branches-ignore:
+            - main
+    pull_request:
+        branches-ignore:
+            - main
+jobs:
+    audit:
+        name: Quality Analysis
+        runs-on: ubuntu-latest
+        env:
+            APP_ENV: test
+            DATABASE_URL: "mysql://root:root@127.0.0.1:3306/app?serverVersion=10.7.3-MariaDB&charset=utf8mb4"
+        steps:
+            - name: Checkout #récupéer le code source et le mettre dans la machine qui va tourner
+              uses: actions/checkout@v4
+
+            - name: Setup PHP
+              uses: shivammathur/setup-php@v2
+              with:
+                  php-version: 8.5
+                  tools: composer:v2
+
+            - name: Setup Cache
+              run: echo "COMPOSER_CACHE_DIR=$(composer config cache-dir)" >> "$GITHUB_ENV"
+
+            - name: Caching deps
+              uses: actions/cache@v4
+              with:
+                  path: ${{ env.COMPOSER_CACHE_DIR }}
+                  key: php8.5-composer-${{ hashFiles('**/composer.json') }}
+                  restore-keys: |
+                      php8.5-composer-latest-
+            - name: Update composer
+              run: composer self-update
+
+            - name: install deps
+              run: composer install --prefer-dist --no-interaction --no-progress --optimize-autoloader
+            - name: Quality Analysis
+              run: composer app:code-quality # script personnalisé depuis le fichier  composer.json

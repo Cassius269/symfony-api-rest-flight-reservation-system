@@ -5,15 +5,23 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Dto\CountryResponseDto;
+use App\Entity\Country;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+/**
+ * @implements ProviderInterface<CountryResponseDto>
+ */
 class CustomCountriesGetCollectionStateProvider implements ProviderInterface
 {
     // Injection de dépendance(s)
+    /**
+     * @param ProviderInterface<Country> $providerInterface
+     */
     public function __construct(
         #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
-        private ProviderInterface $providerInterface
-    ) {}
+        private readonly ProviderInterface $providerInterface
+    ) {
+    }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
@@ -24,7 +32,7 @@ class CustomCountriesGetCollectionStateProvider implements ProviderInterface
         $results = [];
 
         foreach ($data as $country) {
-            $countryDto = new CountryResponseDto;
+            $countryDto = new CountryResponseDto();
             $countryDto->id = $country->getId();
             $countryDto->name = $country->getName();
             $countryDto->isoCode = $country->getIsoCode();
@@ -33,7 +41,7 @@ class CustomCountriesGetCollectionStateProvider implements ProviderInterface
             $results[] = $countryDto;
         }
 
-        // Retourner le résultat 
+        // Retourner le résultat
         return $results;
     }
 }

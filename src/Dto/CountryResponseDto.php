@@ -6,7 +6,10 @@ namespace App\Dto;
 class CountryResponseDto
 {
     public ?int $id = null;
+
     public ?string $name = null;
+
     public ?string $isoCode = null;
+
     public ?string $timezone = null;
 }

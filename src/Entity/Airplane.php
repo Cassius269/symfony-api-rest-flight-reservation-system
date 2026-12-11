@@ -7,8 +7,6 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
-use ApiPlatform\Metadata\Patch;
-use ApiPlatform\Metadata\Post;
 use App\Entity\Trait\DateTrait;
 use App\Repository\AirplaneRepository;
 use App\State\AirplaneStateProvider;
@@ -32,18 +30,17 @@ use Symfony\Component\Validator\Constraints as Assert;
         new GetCollection(
             uriTemplate: '/companies/{companyId}/airplanes',
             uriVariables: [
-                "companyId" => new Link(
+                'companyId' => new Link(
                     fromClass: Company::class,
                     fromProperty: 'airplanes'
-                )
+                ),
             ],
             provider: CustomCompanyGetAirplanesCollectionStateProvider::class
         ),
         // new Post(),
         // new Patch(),
-        new Delete()
+        new Delete(),
     ]
-
 )]
 class Airplane
 {
@@ -56,11 +53,11 @@ class Airplane
 
     #[ORM\Column(length: 20)]
     #[Assert\NotBlank(message: 'La réference interne de l\'exemplaire de l\'avion est obligatoire')]
-    private ?string $reference = null;
+    private string $reference;
 
     #[ORM\ManyToOne(inversedBy: 'airplanes')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?AirplaneModel $airplaneModel = null;
+    private AirplaneModel $airplaneModel;
 
     /**
      * @var Collection<int, Flight>
@@ -69,7 +66,7 @@ class Airplane
     private Collection $flights;
 
     #[ORM\ManyToOne(inversedBy: 'airplanes')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Company $company = null;
 
     public function __construct()
@@ -82,7 +79,7 @@ class Airplane
         return $this->id;
     }
 
-    public function getReference(): ?string
+    public function getReference(): string
     {
         return $this->reference;
     }
@@ -94,12 +91,12 @@ class Airplane
         return $this;
     }
 
-    public function getAirplaneModel(): ?AirplaneModel
+    public function getAirplaneModel(): AirplaneModel
     {
         return $this->airplaneModel;
     }
 
-    public function setAirplaneModel(?AirplaneModel $airplaneModel): static
+    public function setAirplaneModel(AirplaneModel $airplaneModel): static
     {
         $this->airplaneModel = $airplaneModel;
 
@@ -116,7 +113,7 @@ class Airplane
 
     public function addFlight(Flight $flight): static
     {
-        if (!$this->flights->contains($flight)) {
+        if (! $this->flights->contains($flight)) {
             $this->flights->add($flight);
             $flight->setAirplane($this);
         }

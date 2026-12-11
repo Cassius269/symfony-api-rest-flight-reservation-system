@@ -6,5 +6,6 @@ namespace App\Dto;
 class AirplaneModelRequestDto
 {
     public ?string $model = null;
+
     public ?int $capacity = null;
 }

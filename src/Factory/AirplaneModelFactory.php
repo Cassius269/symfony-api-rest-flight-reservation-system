@@ -3,9 +3,7 @@
 namespace App\Factory;
 
 use App\Entity\AirplaneModel;
-use App\Factory\ConstructorFactory;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
-
 
 /**
  * @extends PersistentObjectFactory<AirplaneModel>
@@ -17,7 +15,9 @@ final class AirplaneModelFactory extends PersistentObjectFactory
      *
      * @todo inject services if required
      */
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     #[\Override]
     public static function class(): string

@@ -6,11 +6,17 @@ use DateTimeInterface;
 
 class AvailableFlightResponseDto
 {
-    public ?int $id;
+    public ?int $id = null;
+
     public DateTimeInterface $dateDeparture;
+
     public DateTimeInterface $dateArrival;
-    public ?CityResponseDto $cityDeparture;
-    public ?CityResponseDto $cityArrival;
-    public ?int $capacity;
-    public ?int $passengerCount;
+
+    public ?CityResponseDto $cityDeparture = null;
+
+    public ?CityResponseDto $cityArrival = null;
+
+    public ?int $capacity = null;
+
+    public ?int $passengerCount = null;
 }

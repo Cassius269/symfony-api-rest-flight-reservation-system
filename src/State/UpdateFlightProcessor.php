@@ -2,42 +2,45 @@
 
 namespace App\State;
 
-use App\Entity\Flight;
-use App\Dto\CityResponseDto;
-use App\Dto\FlightResponseDto;
-use App\Dto\AirportResponseDto;
 use ApiPlatform\Metadata\Operation;
-use App\Repository\FlightRepository;
+use ApiPlatform\State\ProcessorInterface;
+use App\Dto\AirportResponseDto;
+use App\Dto\CityResponseDto;
+use App\Dto\FlightRequestDto;
+use App\Dto\FlightResponseDto;
+use App\Repository\AirplaneRepository;
 use App\Repository\AirportRepository;
 use App\Repository\CaptainRepository;
 use App\Repository\CompanyRepository;
 use App\Repository\CopilotRepository;
-use App\Repository\AirplaneRepository;
+use App\Repository\FlightRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use ApiPlatform\State\ProcessorInterface;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
-
+/**
+ * @implements ProcessorInterface<FlightRequestDto, FlightResponseDto>
+ */
 class UpdateFlightProcessor implements ProcessorInterface
 {
     public function __construct(
-        private AirplaneRepository $airplaneRepository,
-        private FlightRepository $flightRepository,
-        private CaptainRepository $captainRepository,
-        private CopilotRepository $copilotRepository,
-        private EntityManagerInterface $entityManager,
-        private AirportRepository $airportRepository,
-        private CompanyRepository $companyRepository
-    ) {}
+        private readonly AirplaneRepository $airplaneRepository,
+        private readonly FlightRepository $flightRepository,
+        private readonly CaptainRepository $captainRepository,
+        private readonly CopilotRepository $copilotRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly AirportRepository $airportRepository,
+        private readonly CompanyRepository $companyRepository
+    ) {
+    }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): object
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): FlightResponseDto
     {
         // Récuperer l'objet Passager présent en BDD avant mise à jour
-        $flight = $this->flightRepository->findOneById($uriVariables['id']);
+        $flight = $this->flightRepository->find($uriVariables['id']);
 
-        if (!$flight) {
+        if (! $flight) {
             throw new NotFoundHttpException('Aucun vol avec l\'id renseigné');
         }
 
@@ -60,33 +63,34 @@ class UpdateFlightProcessor implements ProcessorInterface
 
         // Rechercher l'avion à assigner
         $isExistAirplane = $airplane
-            ? $this->airplaneRepository->findOneBy(["reference" => $airplane->reference])
+            ? $this->airplaneRepository->findOneBy([
+                'reference' => $airplane->reference,
+            ])
             : $flight->getAirplane();
 
         // dd($isExistAirplane);
 
         // Vérifier si les aéroports de départ et d'arrivée ainsi que l'avion pour le vol existent dans le serveur
-        if (!$isExistAirportDeparture || !$isExistAirportArrival || !$isExistAirplane) {
+        if (! $isExistAirportDeparture || ! $isExistAirportArrival || ! $isExistAirplane) {
 
-            if (!$isExistAirportArrival) {
+            if (! $isExistAirportArrival) {
                 // renvoyer un code d'erreur 404 car ressource non trouvée
                 throw new NotFoundHttpException(
                     'La ville d\'arrivée choisie est introuvable dans le système'
                 );
             }
 
-            if (!$isExistAirportDeparture) {
+            if (! $isExistAirportDeparture) {
                 // renvoyer un code d'erreur 404 car ressource non trouvée
                 throw new NotFoundHttpException('La ville de départ choisie est introuvable dans le système');
             }
 
-            if (!$isExistAirplane) {
+            if (! $isExistAirplane) {
                 throw new NotFoundHttpException( // renvoyer un code d'erreur 404 car ressource non trouvée
                     'L\'avion choisi est introuvable'
                 );
             }
         }
-
 
         // Vérifier si les villes de destination et d'arrivée sont bien differentes
         if ($isExistAirportDeparture == $isExistAirportArrival) {
@@ -121,11 +125,11 @@ class UpdateFlightProcessor implements ProcessorInterface
 
         if ($captain) {
             $isExistCaptain = $this->captainRepository->findOneBy([
-                'email' => $captain->email
+                'email' => $captain->email,
             ]);
 
-            if (!$isExistCaptain) {
-                throw new ConflictHttpException("Aucun commandant de bord trouvé avec les informations fournies");
+            if (! $isExistCaptain) {
+                throw new ConflictHttpException('Aucun commandant de bord trouvé avec les informations fournies');
             }
 
             // //Vérifier si le commandant de bord est disponible
@@ -136,15 +140,13 @@ class UpdateFlightProcessor implements ProcessorInterface
             // }
         }
 
-
-
         // dd($numberFleetsByCaptainInPeriod);
 
         // Enregistrement des copilotes dans le vol
         // Vérifier si les copilotes existent
         $copilots = [];
 
-        // Vérifier si max 2 copilotes maximums acceptés pour un vol n'est pas atteinte    
+        // Vérifier si max 2 copilotes maximums acceptés pour un vol n'est pas atteinte
         if (isset($data->copilots)) {
             if (count($data->copilots) > 2) {
                 throw new ConflictHttpException('Maximum de copilots atteint');
@@ -153,12 +155,10 @@ class UpdateFlightProcessor implements ProcessorInterface
             foreach ($data->copilots as $copilot) {
                 // Rechercher l'existence de chacun d'eux
                 $isCopilotExist = $this->copilotRepository->findOneBy([
-                    'firstname' => $copilot['firstname'],
-                    'lastname' => $copilot['lastname'],
-                    'email' => $copilot['email']
+                    'firstname' => $copilot->firstname,
+                    'lastname' => $copilot->lastname,
+                    'email' => $copilot->email,
                 ]);
-
-
 
                 if ($isCopilotExist) { // Si le copilote existe, le joindre à la sous-équipe des copilotes
                     // Vérifier si le copilote est disponible pendant la période du vol
@@ -170,7 +170,7 @@ class UpdateFlightProcessor implements ProcessorInterface
 
                     $copilots[] = $isCopilotExist;
                 } else {
-                    throw new ConflictHttpException('Un copilote renseigné du nom de ' .  $copilot['lastname'] . ' ' .  $copilot['firstname'] . ' n\'existe pas');
+                    throw new ConflictHttpException('Un copilote renseigné du nom de ' .  $copilot->lastname . ' ' .  $copilot->firstname . ' n\'existe pas');
                 }
             }
         }
@@ -187,9 +187,8 @@ class UpdateFlightProcessor implements ProcessorInterface
             'airportArrival' => $isExistAirportArrival,
             'airplane' => $isExistAirplane,
             'price' => $data->price ?? $flight->getPrice(),
-            'captain' => $isExistCaptain
+            'captain' => $isExistCaptain,
         ]);
-
 
         if ($isExistFlight) {
             throw new ConflictHttpException('Un vol similaire portant les mêmes informations de vol existe');
@@ -198,16 +197,18 @@ class UpdateFlightProcessor implements ProcessorInterface
 
         // Vérifier si la comapgnie existe
         $isCompanyExist = $company
-            ? $this->companyRepository->findOneBy(["name" => $company->name])
+            ? $this->companyRepository->findOneBy([
+                'name' => $company->name,
+            ])
             : $flight->getCompany();
 
-        if (!$isCompanyExist) {
+        if (! $isCompanyExist) {
             throw new NotFoundHttpException('Aucune compagnie trouvée avec le nom fourni');
         }
 
         // chercher le vol et le mettre à jour dans le serveur API
 
-        $flight->setUpdatedAt(new \DateTime)
+        $flight->setUpdatedAt(new \DateTime())
             ->setAirportDeparture($isExistAirportDeparture)
             ->setAirportArrival($isExistAirportArrival)
             ->setAirplane($isExistAirplane)
@@ -217,7 +218,7 @@ class UpdateFlightProcessor implements ProcessorInterface
             ->setIsLate($data->isLate ?? $flight->isLate())
             ->setDateDeparture($dateDeparture)
             ->setDateArrival($dateArrival)
-            ->setCompany($isCompanyExist);
+        ;
 
         if ($captain) {
             $flight->setCaptain($isExistCaptain);
@@ -234,10 +235,8 @@ class UpdateFlightProcessor implements ProcessorInterface
 
         // dd($flight);
 
-
-        // Asigner un avion 
+        // Asigner un avion
         $flight->setAirplane($isExistAirplane);
-
 
         $this->entityManager->persist($flight);
         $this->entityManager->flush();
@@ -245,32 +244,29 @@ class UpdateFlightProcessor implements ProcessorInterface
         // dd($flight);
 
         // Retourner une réponse au client (exemple navigateur ou Postman)
-        $airportDepartureDto = new AirportResponseDto; // Exceptionnellement j'ai utilisé ce DTO de requête car la structure de données n'est pas pareille qu'avec le DTO CityResponseDto
-        $airportDepartureDto->name = $flight->getAirportDeparture()->getCity()->getCountry()->getName();
+        $airportDepartureDto = new AirportResponseDto(); // Exceptionnellement j'ai utilisé ce DTO de requête car la structure de données n'est pas pareille qu'avec le DTO CityResponseDto
+        $airportDepartureDto->name = $flight->getAirportDeparture()->getName();
 
-        $cityDepartureDto = new CityResponseDto;
+        $cityDepartureDto = new CityResponseDto();
         $cityDepartureDto->name = $flight->getAirportDeparture()->getCity()->getName();
         $cityDepartureDto->countryName = $flight->getAirportDeparture()->getCity()->getCountry()->getName();
         $airportDepartureDto->city = $cityDepartureDto;
 
-        $airportArrivalDto = new AirportResponseDto; // Exceptionnellement j'ai utilisé ce DTO de requête car la structure de données n'est pas pareille qu'avec le DTO CityResponseDto
-        $airportArrivalDto->name = $flight->getAirportArrival()->getCity()->getCountry()->getName();
+        $airportArrivalDto = new AirportResponseDto(); // Exceptionnellement j'ai utilisé ce DTO de requête car la structure de données n'est pas pareille qu'avec le DTO CityResponseDto
+        $airportArrivalDto->name = $flight->getAirportArrival()->getName();
 
-
-        $cityArrivalDto = new CityResponseDto;
+        $cityArrivalDto = new CityResponseDto();
         $cityArrivalDto->name = $flight->getAirportArrival()->getCity()->getName();
         $cityArrivalDto->countryName = $flight->getAirportArrival()->getCity()->getCountry()->getName();
         $airportArrivalDto->city = $cityArrivalDto;
 
-
-
-        $flitghtDto = new FlightResponseDto;
+        $flitghtDto = new FlightResponseDto();
         $flitghtDto->id = $flight->getId();
         $flitghtDto->dateDeparture = $flight->getDateDeparture();
         $flitghtDto->dateArrival = $flight->getDateArrival();
         $flitghtDto->airportDeparture = $airportDepartureDto;
         $flitghtDto->airportArrival = $airportArrivalDto;
-        $flitghtDto->price = $flight->getPrice();
+        $flitghtDto->price = (float) $flight->getPrice(); // caster le prix (stringifié) en valeur décimale (float)
         $flitghtDto->isDirect = $flight->isDirect();
         $flitghtDto->isLate = $flight->isLate();
         $flitghtDto->isCanceled = $flight->isCanceled();

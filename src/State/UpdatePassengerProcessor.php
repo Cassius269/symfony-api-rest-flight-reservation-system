@@ -2,28 +2,36 @@
 
 namespace App\State;
 
-use App\Dto\PassengerRequestDto;
-use App\Dto\PassengerResponseDto;
 use ApiPlatform\Metadata\Operation;
-use App\Repository\PassengerRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use ApiPlatform\State\ProcessorInterface;
+use App\Dto\PassengerResponseDto;
+use App\Repository\PassengerRepository;
+use App\Service\HashPasswordService;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
+/**
+ * @implements ProcessorInterface<mixed, PassengerResponseDto>
+ */
 class UpdatePassengerProcessor implements ProcessorInterface
 {
-    //Injection de dépendances 
+    // Injection de dépendances
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private PassengerRepository $passengerRepository
-    ) {}
-
+        private readonly EntityManagerInterface $entityManager,
+        private readonly PassengerRepository $passengerRepository,
+        private readonly HashPasswordService $hashPasswordService
+    ) {
+    }
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): object
     {
         // Récuperer l'objet Passager présent en BDD avant mise à jour
-        $passenger = $this->passengerRepository->findOneById($uriVariables['id']);
+        $passenger = $this->passengerRepository->find($uriVariables['id']);
+
+        if (! $passenger) {
+            throw new NotFoundHttpException('Passager introuvable.');
+        }
 
         // Mettre à jour le passager
         if ($data->firstname) {
@@ -39,11 +47,11 @@ class UpdatePassengerProcessor implements ProcessorInterface
         }
 
         if ($data->password) {
-            $passenger->setPassword($data->password);
+            $this->hashPasswordService->hashPassword($data->password, $passenger);
         }
-        if (!$data->firstname && !$data->lastname  && !$data->email && !$data->password) {
+        if (! $data->firstname && ! $data->lastname && ! $data->email && ! $data->password) {
             throw new UnprocessableEntityHttpException(json_encode([
-                'message' => 'La requête est vide ou ne possède pas les propriétés attendues'
+                'message' => 'La requête est vide ou ne possède pas les propriétés attendues',
             ]));
         }
 
@@ -52,8 +60,8 @@ class UpdatePassengerProcessor implements ProcessorInterface
         $this->entityManager->persist($passenger); // cette instruction est optionnelle
         $this->entityManager->flush();
 
-        // Préparer la réponse 
-        $passengerResponseDto = new PassengerResponseDto;
+        // Préparer la réponse
+        $passengerResponseDto = new PassengerResponseDto();
         $passengerResponseDto->id = $passenger->getId();
         $passengerResponseDto->firstname = $passenger->getFirstname();
         $passengerResponseDto->lastname = $passenger->getLastname();

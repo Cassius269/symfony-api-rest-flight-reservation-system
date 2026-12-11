@@ -2,47 +2,51 @@
 
 namespace App\State;
 
-use App\Entity\Status;
-use App\Dto\StatusResponseDto;
 use ApiPlatform\Metadata\Operation;
-use Doctrine\ORM\EntityManagerInterface;
 use ApiPlatform\State\ProcessorInterface;
-use ApiPlatform\Validator\ValidatorInterface;
-use ApiPlatform\Validator\Exception\ValidationException;
+use App\Dto\StatusRequestDto;
+use App\Dto\StatusResponseDto;
+use App\Entity\Status;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
+/**
+ *  @implements ProcessorInterface<StatusRequestDto, StatusResponseDto>
+ */
 class InsertStatusProcessor implements ProcessorInterface
 {
     // Injection de dépendance(s)
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ValidatorInterface $validator
-    ) {}
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ValidatorInterface $validator
+    ) {
+    }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?StatusResponseDto
+    /**
+     * @param StatusRequestDto $data
+     */
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): StatusResponseDto
     {
         // dd($data);
-        if (!$data->name) {
+        if (! $data->name) {
             throw new UnprocessableEntityHttpException('Aucune donnée formatable trouvée');
         }
 
-        $status = new Status;
+        $status = new Status();
         $status->setName($data->name)
             ->setCreatedAt(new \DateTimeImmutable());
 
         // Vérifier les contraintes de validation des données
-        $errors = $this->validator->validate($status);
+        $this->validator->validate($status); // rechercher les erreurs ne remplissant pas les contraintes de validation des données de l'entité Article
 
-        if (count($errors ?? []) > 0) {
-            throw new ValidationException((string) $errors);
-        }
-
+        // Si il n'y a pas d'erreur trouvée
         // Persister et envoyer en base de données la nouvelle ressource de type Status
         $this->entityManager->persist($status);
         $this->entityManager->flush();
 
         // Préparer la réponse à envoyer au client
-        $statusDto = new StatusResponseDto;
+        $statusDto = new StatusResponseDto();
         $statusDto->name = $status->getName();
         $statusDto->createdAt = $status->getCreatedAt();
 

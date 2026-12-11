@@ -4,7 +4,8 @@ namespace App\Entity\Trait;
 
 use Doctrine\ORM\Mapping as ORM;
 
-trait isActiveTrait {
+trait isActiveTrait
+{
     #[ORM\Column(nullable: true)]
     private ?bool $isActive = null;
 

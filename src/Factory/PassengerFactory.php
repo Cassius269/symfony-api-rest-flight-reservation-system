@@ -16,7 +16,10 @@ final class PassengerFactory extends PersistentObjectFactory
      *
      * @todo inject services if required
      */
-    public function __construct(private UserPasswordHasherInterface $passwordHasher) {}
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher
+    ) {
+    }
 
     #[\Override]
     public static function class(): string

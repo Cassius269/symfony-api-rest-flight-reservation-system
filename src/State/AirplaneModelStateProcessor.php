@@ -2,32 +2,35 @@
 
 namespace App\State;
 
-use App\Entity\AirplaneModel;
 use ApiPlatform\Metadata\Operation;
-use App\Dto\AirplaneModelResponseDto;
-use Doctrine\ORM\EntityManagerInterface;
 use ApiPlatform\State\ProcessorInterface;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
+use App\Dto\AirplaneModelRequestDto;
+use App\Dto\AirplaneModelResponseDto;
+use App\Entity\AirplaneModel;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
+/**
+ * @implements ProcessorInterface<AirplaneModelRequestDto, AirplaneModelResponseDto>
+ */
 class AirplaneModelStateProcessor implements ProcessorInterface
 {
     // Injection des dépendances
     public function __construct(
-        private EntityManagerInterface $entityManager,
-        private ValidatorInterface $validator
-    ) {}
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ValidatorInterface $validator
+    ) {
+    }
 
-
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): object
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): AirplaneModelResponseDto
     {
         // dd($data);
 
-        $airplane = new AirplaneModel;
+        $airplane = new AirplaneModel();
         $airplane->setModel($data->model)
             ->setCapacity($data->capacity)
             ->setCreatedAt(new \DateTimeImmutable());
-
 
         // Validation des données avant envoi en base de données
         $errors = $this->validator->validate($airplane); // rechercher les erreurs ne remplissant pas les contraintes de validation des données de l'entité Article
@@ -46,9 +49,8 @@ class AirplaneModelStateProcessor implements ProcessorInterface
         $this->entityManager->persist($airplane);
         $this->entityManager->flush();
 
-
         // Retourner une réponse à l'interface API
-        $airplaneDto = new AirplaneModelResponseDto;
+        $airplaneDto = new AirplaneModelResponseDto();
         $airplaneDto->model = $airplane->getModel();
         $airplaneDto->capacity = $airplane->getCapacity();
 

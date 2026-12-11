@@ -4,11 +4,9 @@
 
 namespace App\Entity\Trait;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
-use Symfony\Component\Serializer\Attribute\Groups;
-
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
 
 trait DateTrait
 {
@@ -21,7 +19,7 @@ trait DateTrait
     /**
      * Get the value of createdAt
      */
-    public function getCreatedAt()
+    public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -29,9 +27,9 @@ trait DateTrait
     /**
      * Set the value of createdAt
      *
-     * @return  self
+     * @return  $this
      */
-    public function setCreatedAt($createdAt)
+    public function setCreatedAt(DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
@@ -41,7 +39,7 @@ trait DateTrait
     /**
      * Get the value of updatedAt
      */
-    public function getUpdatedAt()
+    public function getUpdatedAt(): ?\DateTimeInterface
     {
         return $this->updatedAt;
     }
@@ -49,9 +47,9 @@ trait DateTrait
     /**
      * Set the value of updatedAt
      *
-     * @return  self
+     * @return  $this
      */
-    public function setUpdatedAt($updatedAt)
+    public function setUpdatedAt(\DateTimeInterface $updatedAt)
     {
         $this->updatedAt = $updatedAt;
 

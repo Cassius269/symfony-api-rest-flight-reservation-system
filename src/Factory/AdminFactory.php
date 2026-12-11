@@ -11,7 +11,10 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class AdminFactory extends PersistentObjectFactory
 {
-    public function __construct(private UserPasswordHasherInterface $passwordHasher) {}
+    public function __construct(
+        private readonly UserPasswordHasherInterface $passwordHasher
+    ) {
+    }
 
     #[\Override]
     public static function class(): string

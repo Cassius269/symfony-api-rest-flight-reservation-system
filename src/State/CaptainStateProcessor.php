@@ -4,6 +4,7 @@ namespace App\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\Dto\CaptainRequestDto;
 use App\Dto\CaptainResponseDto;
 use App\Entity\Captain;
 use App\Repository\CaptainRepository;
@@ -11,26 +12,32 @@ use App\Service\HashPasswordService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
+/**
+ * @implements ProcessorInterface<CaptainRequestDto, CaptainResponseDto>
+ */
 class CaptainStateProcessor implements ProcessorInterface
 {
     // Injection de dépendance
     public function __construct(
-        private HashPasswordService $passwordHasher,
-        private EntityManagerInterface $entityManager,
-        private CaptainRepository $captainRepository
-    ) {}
+        private readonly HashPasswordService $passwordHasher,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly CaptainRepository $captainRepository
+    ) {
+    }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): object
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): CaptainResponseDto
     {
         // Rechercher s'il n'existe pas encore le commandant
-        $isExistCaptain = $this->captainRepository->findOneByEmail($data->email);
+        $isExistCaptain = $this->captainRepository->findOneBy([
+            'email' => $data->email,
+        ]);
         // dd($isExistCaptain);
 
         if ($isExistCaptain) {
             throw new UnprocessableEntityHttpException('un commandant de bord avec une adresse email similaire existe déjà');
-        };
+        }
 
-        $captain = new Captain;
+        $captain = new Captain();
         $captain->setFirstname($data->firstname)
             ->setLastname($data->lastname)
             ->setEmail($data->email)
@@ -48,7 +55,7 @@ class CaptainStateProcessor implements ProcessorInterface
         $this->entityManager->flush();
 
         // Préparer la réponse sous forme de DTO à retourner au client
-        $captainDto = new CaptainResponseDto;
+        $captainDto = new CaptainResponseDto();
         $captainDto->id = $captain->getId();
         $captainDto->firstname = $captain->getFirstname();
         $captainDto->lastname = $captain->getLastname();

@@ -30,6 +30,9 @@ abstract class AbstractTest extends ApiTestCase
     }
 
     // Générer le token JWT d'authentification
+    /**
+     * @param array<string, string> $credentials
+     */
     protected function getToken(array $credentials = []): string
     {
         if ($this->token && empty($credentials)) {

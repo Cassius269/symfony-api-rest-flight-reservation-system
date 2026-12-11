@@ -9,14 +9,15 @@ use App\Repository\ReservationRepository;
 class SeatReservationService
 {
     // Déclaration d'une constante avec les lettres des sièges
-    public  const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    public const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
     // Injection de dépendance
     public function __construct(
-        private ReservationRepository $reservationRepository
-    ) {}
+        private readonly ReservationRepository $reservationRepository
+    ) {
+    }
 
-    public function attributeASeat(Flight $flight, Reservation $reservation)
+    public function attributeASeat(Flight $flight, Reservation $reservation): void
     {
         // ----- Algo d'attribution de siège ----
         // Etape 1: Rechercher la capacité de l'avion
@@ -34,14 +35,14 @@ class SeatReservationService
 
             for ($i = 1; $i <= $maxRangees; $i++) {
 
-                foreach (SeatReservationService::LETTERS as $letter) {
+                foreach (self::LETTERS as $letter) {
 
                     $seat = $this->reservationRepository->findOneBy([
-                        "numberFlightSeat" => $i . $letter,
-                        "flight" => $flight
+                        'numberFlightSeat' => $i . $letter,
+                        'flight' => $flight,
                     ]);
 
-                    if (!$seat) {
+                    if (! $seat) {
                         $reservation->setNumberFlightSeat($i . $letter);
                         return; // Quitter la méthode après avoir attribué le premier disponible
                     }

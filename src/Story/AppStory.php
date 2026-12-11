@@ -2,8 +2,6 @@
 
 namespace App\Story;
 
-
-use App\Story\DefaultAirplanesStory;
 use Zenstruck\Foundry\Attribute\AsFixture;
 use Zenstruck\Foundry\Story;
 

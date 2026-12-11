@@ -2,17 +2,14 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\CaptainRequestDto;
 use App\Dto\CaptainResponseDto;
-use App\Entity\User;
 use App\Repository\CaptainRepository;
 use App\State\CaptainStateProcessor;
 use App\State\CaptainStateProvider;
@@ -26,25 +23,28 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: CaptainRepository::class)]
 #[ApiResource( // Déclarer Commandant de bord en tant que ressource de l'API
     operations: [
-        new Get( // rendre accessible une ressource grâce à son ID 
-            provider: CaptainStateProvider::class, // traitement personnalisée de la réponse de l'endpoint
+        new Get( // rendre accessible une ressource grâce à son ID
+            provider: CaptainStateProvider::class, // traitement personnalisé de la réponse de l'endpoint
             output: CaptainResponseDto::class,
         ),
-        new GetCollection( // rendre accessible l'ensemble des ressources 
+        new GetCollection( // rendre accessible l'ensemble des ressources
             provider: CustomCaptainsGetCollectionStateProvider::class, // traitement personnalisé de l'endpoint de récupération de tous les commandants de bord
         ),
-        new Post( // créer une nouvelle ressource 
+        new Post( // créer une nouvelle ressource
             processor: CaptainStateProcessor::class,
             input: CaptainRequestDto::class,
             security: 'is_granted("ROLE_ADMIN")',
             securityMessage: 'Accès réfusé. Vous n\'êtes pas admin'
         ),
-        new Patch( // mettre à jour une ressource en particulier de façon partielle 
+        new Patch( // mettre à jour une ressource en particulier de façon partielle
+            input: CaptainRequestDto::class,
+            output: CaptainResponseDto::class,
+            read: false,
             processor: UpdateCaptainStateProcessor::class // traitement personnalisé de la mise à jour d'une ressource de type commandant de bord
         ),
-        new Delete( // supprimer une ressource Commandant de bord 
+        new Delete( // supprimer une ressource Commandant de bord
             processor: DeleteCaptainStateProcessor::class
-        )
+        ),
     ]
 )]
 class Captain extends User
@@ -77,7 +77,7 @@ class Captain extends User
 
     public function addFlight(Flight $flight): static
     {
-        if (!$this->flights->contains($flight)) {
+        if (! $this->flights->contains($flight)) {
             $this->flights->add($flight);
             $flight->setCaptain($this);
         }
@@ -107,7 +107,7 @@ class Captain extends User
 
     public function addCompanyCaptain(CompanyCaptain $companyCaptain): static
     {
-        if (!$this->companyCaptains->contains($companyCaptain)) {
+        if (! $this->companyCaptains->contains($companyCaptain)) {
             $this->companyCaptains->add($companyCaptain);
             $companyCaptain->setCaptain($this);
         }
@@ -117,12 +117,7 @@ class Captain extends User
 
     public function removeCompanyCaptain(CompanyCaptain $companyCaptain): static
     {
-        if ($this->companyCaptains->removeElement($companyCaptain)) {
-            // set the owning side to null (unless already changed)
-            if ($companyCaptain->getCaptain() === $this) {
-                $companyCaptain->setCaptain(null);
-            }
-        }
+        $this->companyCaptains->removeElement($companyCaptain);
 
         return $this;
     }

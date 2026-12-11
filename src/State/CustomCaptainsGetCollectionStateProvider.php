@@ -5,46 +5,52 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\Dto\CaptainResponseDto;
+use App\Entity\Captain;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
-
+/**
+ * @implements ProviderInterface<CaptainResponseDto>
+ */
 class CustomCaptainsGetCollectionStateProvider implements ProviderInterface
 {
     // Injection de dépendances(s)
+    /**
+     * @param ProviderInterface<Captain> $collectionProvider
+     */
     public function __construct(
         #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
-        private ProviderInterface $collectionProvider
-    ) {}
+        private readonly ProviderInterface $collectionProvider
+    ) {
+    }
 
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
+    /**
+     * @return list<CaptainResponseDto>
+     */
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         // Récupérer les commandants de bord
         $data = $this->collectionProvider->provide($operation, $uriVariables, $context);
         // dd($data->count());
-        // Renvoyer un message d'erreur si pas de commandant de bord
-        if ($data->count() == 0) {
-            throw new NotFoundHttpException('Aucun commandant de bord disponible');
+        if (! is_iterable($data)) {
+            throw new \LogicException('Le provider de collection doit retourner un itérable.');
         }
 
         // Construire la réponse à retourner au client (navigateur par exemple)
         $response = [];
 
         foreach ($data as $captain) {
-            // vérifier si l'oobjet commandant de bord n'est pas null ou si c'est réellement un objet
-            if (!$captain || !is_object($captain)) {
-                continue; // sauter les entrées
-            }
-
             // dd($captain->getId());
-            $captainDto = new CaptainResponseDto;
+            $captainDto = new CaptainResponseDto();
             $captainDto->id = $captain->getId();
             $captainDto->firstname = $captain->getFirstname();
             $captainDto->lastname = $captain->getFirstname();
             $captainDto->email = $captain->getEmail();
 
             $response[] = $captainDto;
+        }
+        if ($response === []) {
+            throw new NotFoundHttpException('Aucun commandant de bord disponible');
         }
 
         return $response;

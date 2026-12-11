@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Flight;
 use DateTime;
+use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -42,15 +43,10 @@ class FlightRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    public function searchFlightByCitiesAndDates(string $cityDeparture, string $cityArrival,  DateTime $dateDeparture, DateTime $dateArrival)
-    {
-        return $this->createQueryBuilder('f')
-            ->where('f.cityDeparture.name = :cityDeparture')
-            ->andWhere('f.cityArrival.name = :cityArrival')
-            ->andWhere('f.dateDeparture = :dateDeparture')
-            ->andWhere('f.dateArrival = :dateArrival');
-    }
-
+    /**
+     * Rechercher tous les vols disponibles
+     * @return list<array<string, mixed>>
+     * */
     public function findAvailableFlights(): ?array
     {
         return $this->createQueryBuilder('f')
@@ -70,7 +66,6 @@ class FlightRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-
 
     // Compter le nombre de vols occupés pendant la période d'un vol par le commandant de bord
     public function countOverlappingFlightsForCaptain(int $captainId, DateTime $start, DateTime $end): int
@@ -92,7 +87,7 @@ class FlightRepository extends ServiceEntityRepository
     }
 
     // Compter le nombre de vols occupés pendant la période d'un vol par un copilote
-    public function countOverlappingFlightsForCopilot(int $copilotId, DateTime $start, DateTime $end): int
+    public function countOverlappingFlightsForCopilot(int $copilotId, DateTimeInterface $start, DateTimeInterface $end): int
     {
         return $this->createQueryBuilder('f')
             ->select('COUNT(f.id)')
@@ -112,7 +107,7 @@ class FlightRepository extends ServiceEntityRepository
     }
 
     // Compter le nombre de vols occupés à l'avenir par un commandant de bord
-    public function countNextFlightsForCaptain(int $captainId)
+    public function countNextFlightsForCaptain(int $captainId): int
     {
         return $this->createQueryBuilder('f')
             ->select('COUNT(f.id)')

@@ -1,18 +1,19 @@
 <?php
 
 namespace App\Entity\Trait;
-use Doctrine\ORM\Mapping as ORM;
-use Doctrine\DBAL\Types\Types;
 
-trait PeriodTrait {
-    
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $startDate = null;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+
+trait PeriodTrait
+{
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: false)]
+    private \DateTime $startDate;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $endDate = null;
 
-    public function getStartDate(): ?\DateTime
+    public function getStartDate(): \DateTime
     {
         return $this->startDate;
     }

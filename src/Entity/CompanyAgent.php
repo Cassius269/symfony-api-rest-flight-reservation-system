@@ -2,11 +2,11 @@
 
 namespace App\Entity;
 
-use Doctrine\ORM\Mapping as ORM;
-use App\Entity\Trait\PeriodTrait;
-use App\Entity\Trait\isActiveTrait;
 use ApiPlatform\Metadata\ApiResource;
+use App\Entity\Trait\isActiveTrait;
+use App\Entity\Trait\PeriodTrait;
 use App\Repository\CompanyAgentRepository;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 // Entité représentant les relations entre une compagnie et ses agents dans le temps
@@ -27,38 +27,37 @@ class CompanyAgent
 
     #[ORM\ManyToOne(inversedBy: 'agents')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotBlank( message: 'La compagnie doit être renseignée')]
-    private ?Company $company = null;
+    #[Assert\NotBlank(message: 'La compagnie doit être renseignée')]
+    private Company $company;
 
     #[ORM\ManyToOne(inversedBy: 'companies')]
     #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotBlank( message: 'L\'agent doit être renseigné')]
-    private ?Agent $agent = null;
-
+    #[Assert\NotBlank(message: 'L\'agent doit être renseigné')]
+    private Agent $agent;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCompany(): ?Company
+    public function getCompany(): Company
     {
         return $this->company;
     }
 
-    public function setCompany(?Company $company): static
+    public function setCompany(Company $company): static
     {
         $this->company = $company;
 
         return $this;
     }
 
-    public function getAgent(): ?Agent
+    public function getAgent(): Agent
     {
         return $this->agent;
     }
 
-    public function setAgent(?Agent $agent): static
+    public function setAgent(Agent $agent): static
     {
         $this->agent = $agent;
 

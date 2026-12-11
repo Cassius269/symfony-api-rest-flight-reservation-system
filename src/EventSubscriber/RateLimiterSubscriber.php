@@ -2,17 +2,18 @@
 
 namespace App\EventSubscriber;
 
+use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 class RateLimiterSubscriber implements EventSubscriberInterface
 {
-    // Injection de dépendances 
+    // Injection de dépendances
     public function __construct(
-        private RateLimiterFactory $authenticatedApiLimiter
-    ) {}
+        private readonly RateLimiterFactory $authenticatedApiLimiter
+    ) {
+    }
 
     // Action à executer à chaque requête
     public function onRequestEvent(RequestEvent $event): void
@@ -25,10 +26,10 @@ class RateLimiterSubscriber implements EventSubscriberInterface
         $limiter = $this->authenticatedApiLimiter->create($request->getClientIp());
 
         // Tester si toutes les tentatives sont consommées:  5 tentatives maximums possibles
-        if (false === $limiter->consume(1)->isAccepted()) {
+        if ($limiter->consume(1)->isAccepted() === false) {
             // Création d'une réponse JSON directement
             $response = new JsonResponse([
-                'message' => 'Le nombre maximal de requêtes par heure est atteint'
+                'message' => 'Le nombre maximal de requêtes par heure est atteint',
             ], 429); // Code HTTP 429 Beaucoup de requêtes
 
             $event->setResponse($response);

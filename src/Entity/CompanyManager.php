@@ -20,8 +20,8 @@ class CompanyManager
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'company')]
-    #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotBlank(message: "Le responsable doit être renseigné")]
+    #[ORM\JoinColumn(nullable: true)]
+    #[Assert\NotBlank(message: 'Le responsable doit être renseigné')]
     private ?Manager $manager = null;
 
     public function getId(): ?int

@@ -26,7 +26,8 @@ use Symfony\Component\Validator\Constraints as Assert;
     securityMessage: 'Vous n\'êtes pas Admin',
     operations: [
         new Get(
-            provider: StatusStateProvider::class // traitement personnalisé pour récupérer une ressource à l'aide de son ID
+            provider: StatusStateProvider::class, // traitement personnalisé pour récupérer une ressource à l'aide de son ID,
+            output: StatusResponseDto::class
         ),
         new GetCollection(),
         new Post(
@@ -34,7 +35,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: InsertStatusProcessor::class
         ),
         new Patch(),
-        new Delete()
+        new Delete(),
     ]
 )]
 #[UniqueEntity(
@@ -59,9 +60,8 @@ class Status
         max: 15,
         minMessage: 'Le nom du status doit avoir au moins 4 caractères',
         maxMessage: 'Le nom du status doit avoir moins de 15 caractères'
-
     )]
-    private ?string $name = null;
+    private string $name;
 
     /**
      * @var Collection<int, Flight>
@@ -79,7 +79,7 @@ class Status
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -101,7 +101,7 @@ class Status
 
     public function addFlight(Flight $flight): static
     {
-        if (!$this->flights->contains($flight)) {
+        if (! $this->flights->contains($flight)) {
             $this->flights->add($flight);
             $flight->setStatus($this);
         }
@@ -111,12 +111,7 @@ class Status
 
     public function removeFlight(Flight $flight): static
     {
-        if ($this->flights->removeElement($flight)) {
-            // set the owning side to null (unless already changed)
-            if ($flight->getStatus() === $this) {
-                $flight->setStatus(null);
-            }
-        }
+        $this->flights->removeElement($flight);
 
         return $this;
     }

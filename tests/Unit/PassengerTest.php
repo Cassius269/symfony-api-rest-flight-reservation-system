@@ -139,7 +139,6 @@ class PassengerTest extends TestCase
         // Assert : la seconde doit être refusée
         $this->expectException(\DomainException::class);
 
-
         $flight->addReservation($reservation2);
     }
 }

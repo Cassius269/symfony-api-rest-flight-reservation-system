@@ -7,13 +7,11 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\CompanyRequestDto;
 use App\Entity\Trait\DateTrait;
 use App\Repository\CompanyRepository;
-use App\State\CustomCompaniesGetAirplanesCollectionStateProvider;
 use App\State\CustomCompaniesGetCollectionStateProvider;
 use App\State\InsertCompanyStateProcessor;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -37,7 +35,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 'name' => new QueryParameter(
                     property: 'name',
                     filter: new ExactFilter()
-                )
+                ),
             ]
         ),
         new Post( // Créer une nouvelle compagnie
@@ -66,7 +64,7 @@ class Company
         max: 35,
         maxMessage: 'Le nom de la compagnie ne doit pas dépasser 35 caractères'
     )]
-    private ?string $name = null;
+    private string $name;
 
     /**
      * @var Collection<int, Flight>
@@ -80,7 +78,7 @@ class Company
     #[ORM\OneToMany(targetEntity: CompanyAgent::class, mappedBy: 'company')]
     private Collection $agents;
 
-    #[ORM\Column(length: 2)]
+    #[ORM\Column(length: 2, nullable: true)]
     private ?string $iataCode = null;
 
     /**
@@ -108,7 +106,7 @@ class Company
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -130,7 +128,7 @@ class Company
 
     public function addFlight(Flight $flight): static
     {
-        if (!$this->flights->contains($flight)) {
+        if (! $this->flights->contains($flight)) {
             $this->flights->add($flight);
             $flight->setCompany($this);
         }
@@ -140,12 +138,7 @@ class Company
 
     public function removeFlight(Flight $flight): static
     {
-        if ($this->flights->removeElement($flight)) {
-            // set the owning side to null (unless already changed)
-            if ($flight->getCompany() === $this) {
-                $flight->setCompany(null);
-            }
-        }
+        $this->flights->removeElement($flight);
 
         return $this;
     }
@@ -160,7 +153,7 @@ class Company
 
     public function addAgent(CompanyAgent $agent): static
     {
-        if (!$this->agents->contains($agent)) {
+        if (! $this->agents->contains($agent)) {
             $this->agents->add($agent);
             $agent->setCompany($this);
         }
@@ -170,12 +163,7 @@ class Company
 
     public function removeAgent(CompanyAgent $agent): static
     {
-        if ($this->agents->removeElement($agent)) {
-            // set the owning side to null (unless already changed)
-            if ($agent->getCompany() === $this) {
-                $agent->setCompany(null);
-            }
-        }
+        $this->agents->removeElement($agent);
 
         return $this;
     }
@@ -202,7 +190,7 @@ class Company
 
     public function addAirplane(Airplane $airplane): static
     {
-        if (!$this->airplanes->contains($airplane)) {
+        if (! $this->airplanes->contains($airplane)) {
             $this->airplanes->add($airplane);
             $airplane->setCompany($this);
         }
@@ -232,7 +220,7 @@ class Company
 
     public function addCompanyCaptain(CompanyCaptain $companyCaptain): static
     {
-        if (!$this->companyCaptains->contains($companyCaptain)) {
+        if (! $this->companyCaptains->contains($companyCaptain)) {
             $this->companyCaptains->add($companyCaptain);
             $companyCaptain->setCompany($this);
         }
@@ -242,12 +230,7 @@ class Company
 
     public function removeCompanyCaptain(CompanyCaptain $companyCaptain): static
     {
-        if ($this->companyCaptains->removeElement($companyCaptain)) {
-            // set the owning side to null (unless already changed)
-            if ($companyCaptain->getCompany() === $this) {
-                $companyCaptain->setCompany(null);
-            }
-        }
+        $this->companyCaptains->removeElement($companyCaptain);
 
         return $this;
     }

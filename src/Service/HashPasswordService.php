@@ -9,13 +9,13 @@ class HashPasswordService
 {
     // Injection de dépendance
     public function __construct(
-        private UserPasswordHasherInterface $passwordHasher,
-    ) {}
+        private readonly UserPasswordHasherInterface $passwordHasher,
+    ) {
+    }
 
-
-    public function hashPassword(string $plainTextPassword, User $user)
+    public function hashPassword(string $plainTextPassword, User $user): void
     {
-        // Hasher le mot de passe 
+        // Hasher le mot de passe
         $hashedPassword = $this->passwordHasher->hashPassword(
             $user,
             $plainTextPassword

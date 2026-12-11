@@ -18,7 +18,6 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
-
 #[ORM\Entity(repositoryClass: CopilotRepository::class)]
 #[ApiResource( // Déclarer l'entité Copilot en tant que ressource de l'API
     operations: [
@@ -35,18 +34,17 @@ use Doctrine\ORM\Mapping as ORM;
         new Post( // enregistrer une nouvelle ressource utilisateur de type Copilote
             input: CopilotRequestDto::class, // DTO de récupération des données fournies par le client
             processor: InsertCopilotProcessor::class, // traitement personnalisé de l'ajout d'un copilote,
-            security: "is_granted('COPILOT_CREATE, object)", // vérifier la permission de l'utilisateur sur la création de nouvel
+            security: "is_granted('COPILOT_CREATE', object)", // vérifier la permission de l'utilisateur sur la création de nouveau copilot
             securityMessage: 'Vous devez avoir un rôle Admin pour accéder à cet endpoint'
         ),
         new Patch( // mettre à jour un copilote à l'aide de son ID
             input: CopilotRequestDto::class,
             processor: UpdateCopilotProcessor::class, // traitement personnalisé de la mise à jour d'un copilote à l'aide de son ID
-            security: "is_granted('COPILOT_EDIT', object)",
+            security: "is_granted('ROLE_ADMIN')",
             securityMessage: 'Vous \'êtes pas autorisé à modifier la ressource'
         ),
-        new Delete() // supprimer un copilote à l'aide de son ID
+        new Delete(), // supprimer un copilote à l'aide de son ID
     ]
-
 )]
 class Copilot extends User
 {
@@ -71,7 +69,7 @@ class Copilot extends User
 
     public function addFlight(Flight $flight): static
     {
-        if (!$this->flights->contains($flight)) {
+        if (! $this->flights->contains($flight)) {
             $this->flights->add($flight);
             $flight->addCopilot($this);
         }

@@ -2,26 +2,31 @@
 
 namespace App\State;
 
-use App\Repository\CityRepository;
 use ApiPlatform\Metadata\Operation;
-use App\Repository\AirportRepository;
-use Doctrine\ORM\EntityManagerInterface;
 use ApiPlatform\State\ProcessorInterface;
+use App\Dto\AirportRequestDto;
 use App\Dto\AirportResponseDto;
 use App\Dto\CityResponseDto;
-use Symfony\Component\Validator\Validator\ValidatorInterface;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Repository\AirportRepository;
+use App\Repository\CityRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 
+/**
+ * @implements ProcessorInterface<AirportRequestDto, AirportResponseDto>
+ */
 class UpdateAirportProcessor implements ProcessorInterface
 {
     // Injection de dépendance
     public function __construct(
-        private CityRepository $cityRepository,
-        private AirportRepository $airportRepository,
-        private EntityManagerInterface $entityManager,
-        private ValidatorInterface $validator
-    ) {}
+        private readonly CityRepository $cityRepository,
+        private readonly AirportRepository $airportRepository,
+        private readonly EntityManagerInterface $entityManager,
+        private readonly ValidatorInterface $validator
+    ) {
+    }
 
     // public function __
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): ?AirportResponseDto
@@ -35,7 +40,7 @@ class UpdateAirportProcessor implements ProcessorInterface
         if (isset($data->city)) {
             $isCityExist = $this->cityRepository->findCityByName($data->city->name, $data->city->country);
 
-            if (!$isCityExist) {
+            if (! $isCityExist) {
                 throw new NotFoundHttpException('Ville inexistante dans le pays renseigné');
             }
 
@@ -44,18 +49,18 @@ class UpdateAirportProcessor implements ProcessorInterface
 
         $airport->setName($data->name)
             ->setIataCode($data->codeIata)
-            ->setUpdatedAt(new \DateTime);
+            ->setUpdatedAt(new \DateTime());
 
-        // Validation des données avant envoi en base de données 
-        $errors = $this->validator->validate($airport); // rechercher les erreurs ne remplissant pas les contraintes de validation des données de l'entité Copilote 
+        // Validation des données avant envoi en base de données
+        $errors = $this->validator->validate($airport); // rechercher les erreurs ne remplissant pas les contraintes de validation des données de l'entité Copilote
 
         // dd($errors);
-        if (count($errors) > 0) { // s'il y a des erreurs trouvées 
+        if (count($errors) > 0) { // s'il y a des erreurs trouvées
             $errorMessages = [];
 
-            // Générer une erreur 400 (= "bad request") avec les messages d'erreur détaillés 
+            // Générer une erreur 400 (= "bad request") avec les messages d'erreur détaillés
             foreach ($errors as $error) {
-                if ($error->getPropertyPath() != "createdAt") {
+                if ($error->getPropertyPath() != 'createdAt') {
                     $errorMessages[$error->getPropertyPath()][] = $error->getMessage();
                 }
             }
@@ -67,19 +72,17 @@ class UpdateAirportProcessor implements ProcessorInterface
         $this->entityManager->persist($airport);
         $this->entityManager->flush();
 
-
-        // Préparer la réponse à renvoyer au client 
-        $airportDto = new AirportResponseDto;
+        // Préparer la réponse à renvoyer au client
+        $airportDto = new AirportResponseDto();
         $airportDto->id = $airport->getId();
         $airportDto->name = $airport->getName();
         $airportDto->codeIata = $airport->getIataCode();
         $airportDto->createdAt = $airport->getCreatedAt();
         $airportDto->updatedAt = $airport->getUpdatedAt();
 
-        $cityDto = new CityResponseDto;
+        $cityDto = new CityResponseDto();
         $cityDto->name = $airport->getCity()->getName();
         $cityDto->countryName = $airport->getCity()->getCountry()->getName();
-
 
         $airportDto->city = $cityDto;
 

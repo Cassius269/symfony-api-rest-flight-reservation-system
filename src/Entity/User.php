@@ -6,16 +6,16 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use App\Entity\Trait\DateTrait;
-use Doctrine\DBAL\Types\Types;
-use Doctrine\ORM\Mapping as ORM;
 use App\Repository\UserRepository;
 use App\State\ConnectedUserStateProvider;
 use App\State\DeleteTokenProcessor;
-use Symfony\Component\Serializer\Attribute\Groups;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Security\Core\User\UserInterface;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
@@ -32,12 +32,12 @@ use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
             name: 'api_connected_user',
             provider: ConnectedUserStateProvider::class, // traitement personnalisé pour l'affichage de l'utilisateur connecté
             security: "is_granted('IS_AUTHENTICATED_FULLY')", // seuls les utilisateurs authentifiés peuvent accédéer à l'endpoint "/api/me"
-            securityMessage: "Vous devez être authentifié(e) pour accéder à cet endpoint"
+            securityMessage: 'Vous devez être authentifié(e) pour accéder à cet endpoint'
         ),
         new Delete(
             uriTemplate: '/logout', // url => /api/logout
             processor: DeleteTokenProcessor::class // traitement personnalisé pour la suppression du cookie d'authentification front-end
-        )
+        ),
     ]
 )]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -183,12 +183,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this;
     }
 
-
-    public function getFullname()
+    public function getFullname(): string
     {
-        return  $this->lastname . ' ' . $this->firstname;
+        return $this->lastname . ' ' . $this->firstname;
     }
-
 
     public function getBirthDate(): ?\DateTimeInterface
     {

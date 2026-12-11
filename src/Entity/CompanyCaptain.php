@@ -17,8 +17,8 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
     uniqueConstraints: [
         new UniqueConstraint(
             name: 'company_captain_unique',
-            columns: ['company_id', 'captain_id', 'start_date']
-        )
+            columns: ['company_id', 'captain_id']
+        ),
     ]
 )]
 #[ApiResource(
@@ -27,7 +27,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
         'companyId' => new Link(
             fromClass: Company::class,
             fromProperty: 'companyCaptains'
-        )
+        ),
     ],
     operations: [
         new GetCollection(
@@ -45,44 +45,44 @@ class CompanyCaptain
 
     #[ORM\ManyToOne(inversedBy: 'companyCaptains')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Company $company = null;
+    private Company $company;
 
     #[ORM\ManyToOne(inversedBy: 'companyCaptains')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Captain $captain = null;
+    private Captain $captain;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $startDate = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $endDate = null;
 
     #[ORM\Column]
-    private ?bool $isActive = null;
+    private bool $isActive = false;
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getCompany(): ?Company
+    public function getCompany(): Company
     {
         return $this->company;
     }
 
-    public function setCompany(?Company $company): static
+    public function setCompany(Company $company): static
     {
         $this->company = $company;
 
         return $this;
     }
 
-    public function getCaptain(): ?Captain
+    public function getCaptain(): Captain
     {
         return $this->captain;
     }
 
-    public function setCaptain(?Captain $captain): static
+    public function setCaptain(Captain $captain): static
     {
         $this->captain = $captain;
 
@@ -113,7 +113,7 @@ class CompanyCaptain
         return $this;
     }
 
-    public function isActive(): ?bool
+    public function isActive(): bool
     {
         return $this->isActive;
     }

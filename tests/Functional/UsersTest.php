@@ -10,9 +10,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 // UsersTest.php
 final class UsersTest extends AbstractTest
 {
-    use ResetDatabase, Factories;
+    use ResetDatabase;
+    use Factories;
 
-    public function testAdminResource(): void
+    public function test_admin_resource(): void
     {
         $token = $this->getToken([
             'email' => 'admin@example.com',
@@ -24,11 +25,11 @@ final class UsersTest extends AbstractTest
 
         $this->assertResponseIsSuccessful();
         $this->assertJsonContains([
-            'role' => 'ROLE_ADMIN'
+            'role' => 'ROLE_ADMIN',
         ]);
     }
 
-    public function testLoginAsUser(): void
+    public function test_login_as_user(): void
     {
         // Créer un user normal
         AdminFactory::createOne([
@@ -44,9 +45,13 @@ final class UsersTest extends AbstractTest
         ]);
 
         $response = $this->createClientWithCredentials($token)
-            ->request('POST', '/api/flights', ['json' => []]);
+            ->request('POST', '/api/flights', [
+                'json' => [],
+            ]);
 
-        $this->assertJsonContains(['description' => 'Accès interdit car vous n\'êtes pas admin']);
+        $this->assertJsonContains([
+            'description' => 'Accès interdit car vous n\'êtes pas admin',
+        ]);
         $this->assertResponseStatusCodeSame(403);
     }
 }

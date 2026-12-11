@@ -6,6 +6,8 @@ namespace App\Dto;
 class AirplaneModelResponseDto
 {
     public ?int $id = null;
+
     public ?string $model = null;
+
     public ?int $capacity = null;
 }

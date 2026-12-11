@@ -10,19 +10,21 @@ final class DefaultStatusStory extends Story
     public function build(): void
     {
         StatusFactory::createOne(
-            ['name' => 'Confirmé']
+            [
+                'name' => 'Confirmé',
+            ]
         );
 
         StatusFactory::createOne([
-            'name' => 'En cours'
+            'name' => 'En cours',
         ]);
 
         StatusFactory::createOne([
-            'name' => 'Confirmé'
+            'name' => 'Confirmé',
         ]);
 
         StatusFactory::createOne([
-            'name' => 'Annulé'
+            'name' => 'Annulé',
         ]);
 
         dump('Story StatusFactory exécutée');

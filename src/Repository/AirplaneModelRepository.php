@@ -2,13 +2,12 @@
 
 namespace App\Repository;
 
-use App\Entity\Airplane;
 use App\Entity\AirplaneModel;
-use Doctrine\Persistence\ManagerRegistry;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Airplane>
+ * @extends ServiceEntityRepository<AirplaneModel>
  */
 class AirplaneModelRepository extends ServiceEntityRepository
 {
@@ -18,7 +17,7 @@ class AirplaneModelRepository extends ServiceEntityRepository
     }
 
     //    /**
-    //     * @return Airplane[] Returns an array of Airplane objects
+    //     * @return AirplaneModel[] Returns an array of AirplaneModelModel objects
     //     */
     //    public function findByExampleField($value): array
     //    {
@@ -32,7 +31,7 @@ class AirplaneModelRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    //    public function findOneBySomeField($value): ?Airplane
+    //    public function findOneBySomeField($value): ?AirplaneModelModel
     //    {
     //        return $this->createQueryBuilder('a')
     //            ->andWhere('a.exampleField = :val')

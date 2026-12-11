@@ -6,7 +6,10 @@ namespace App\Dto;
 class PassengerRequestDto
 {
     public string $firstname;
+
     public string $lastname;
+
     public string $email;
+
     public ?string $password = null;
 }

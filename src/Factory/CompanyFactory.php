@@ -5,7 +5,6 @@ namespace App\Factory;
 use App\Entity\Company;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
-
 /**
  * @extends PersistentObjectFactory<Company>
  */
@@ -16,7 +15,9 @@ final class CompanyFactory extends PersistentObjectFactory
      *
      * @todo inject services if required
      */
-    public function __construct() {}
+    public function __construct()
+    {
+    }
 
     #[\Override]
     public static function class(): string

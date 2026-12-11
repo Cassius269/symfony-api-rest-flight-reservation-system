@@ -6,5 +6,6 @@ namespace App\Dto;
 class CountryRequestDto
 {
     public string $name;
+
     public string $continent;
 }

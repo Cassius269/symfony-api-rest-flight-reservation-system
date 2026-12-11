@@ -2,15 +2,27 @@
 
 namespace App\Security\Voter;
 
+use App\Entity\Passenger;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
 
+/**
+ * @extends Voter<string, Passenger>
+ */
 final class PassengerVoter extends Voter
 {
     public const EDIT = 'PASSENGER_EDIT';
+
     public const VIEW = 'PASSENGER_VIEW';
+
     public const DELETE = 'PASSENGER_DELETE';
+
+    public function __construct(
+        private readonly AccessDecisionManagerInterface $accessDecisionManager
+    ) {
+    }
 
     protected function supports(string $attribute, mixed $subject): bool
     {
@@ -24,7 +36,7 @@ final class PassengerVoter extends Voter
     {
         $user = $token->getUser();
         // if the user is anonymous, do not grant access
-        if (!$user instanceof UserInterface) {
+        if (! $user instanceof UserInterface) {
             return false;
         }
 
@@ -32,20 +44,19 @@ final class PassengerVoter extends Voter
         switch ($attribute) {
             case self::EDIT:
                 // si l'utilisateur est un ADMIN ou auteur du profil, il a la permission d'accéder à des informations personnelles
-                if (in_array("ROLE_ADMIN", $user->getRoles()) || $subject->getEmail() === $user->getUserIdentifier()) {
+                if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN']) || $subject->getEmail() === $user->getUserIdentifier()) {
                     return true;
                 }
-                return true;
                 break;
             case self::VIEW:
                 // si l'utilisateur est un ADMIN ou auteur du profil, il a la permission d'accéder à des informations personnelles
-                if (in_array("ROLE_ADMIN", $user->getRoles()) || $subject->getEmail() === $user->getUserIdentifier()) {
+                if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN']) || $subject->getEmail() === $user->getUserIdentifier()) {
                     return true;
                 }
                 break;
             case self::DELETE:
                 // si l'utilisateur est un ADMIN ou auteur du profil, il a la permission de supprimer ses informations personnelles
-                if (in_array("ROLE_ADMIN", $user->getRoles()) || $subject->getEmail() === $user->getUserIdentifier()) {
+                if ($this->accessDecisionManager->decide($token, ['ROLE_ADMIN']) || $subject->getEmail() === $user->getUserIdentifier()) {
                     return true;
                 }
                 break;

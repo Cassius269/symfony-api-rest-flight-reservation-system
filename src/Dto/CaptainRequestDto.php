@@ -6,7 +6,10 @@ namespace App\Dto;
 class CaptainRequestDto
 {
     public ?string $firstname = null;
+
     public ?string $lastname = null;
+
     public ?string $email = null;
+
     public ?string $password = null;
 }

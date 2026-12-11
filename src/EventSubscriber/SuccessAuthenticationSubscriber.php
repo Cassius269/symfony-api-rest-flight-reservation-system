@@ -6,19 +6,13 @@ use App\Entity\User;
 use Lexik\Bundle\JWTAuthenticationBundle\Event\AuthenticationSuccessEvent;
 use Lexik\Bundle\JWTAuthenticationBundle\Events;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Security\Core\User\UserInterface;
 
 class SuccessAuthenticationSubscriber implements EventSubscriberInterface
 {
     public function onAuthenticationSuccess(AuthenticationSuccessEvent $event): void
     {
-
         // Récupérer l'utilisateur
         $user = $event->getUser();
-
-        if (!$user instanceof UserInterface) {
-            return;
-        }
 
         // dd($user);
 
@@ -35,6 +29,7 @@ class SuccessAuthenticationSubscriber implements EventSubscriberInterface
 
         // Charger les données à jour à l'évenement
         $event->setData($data);
+        // dd($event);
     }
 
     public static function getSubscribedEvents(): array

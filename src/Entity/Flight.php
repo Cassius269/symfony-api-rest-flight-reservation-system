@@ -5,26 +5,26 @@ namespace App\Entity;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
 use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Post;
-use Doctrine\DBAL\Types\Types;
-use ApiPlatform\Metadata\Patch;
-use App\Entity\Trait\DateTrait;
-use ApiPlatform\Metadata\Delete;
-use Doctrine\ORM\Mapping as ORM;
-use App\Repository\FlightRepository;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Dto\FlightRequestDto;
+use App\Entity\Trait\DateTrait;
+use App\Repository\FlightRepository;
 use App\State\CustomFlightsGetCollection;
-use App\State\InsertFlightStateProcessor;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
-use Symfony\Component\Validator\Constraints as Assert;
 use App\State\CustomGetCollectionAvailableFlightsProvider;
 use App\State\FlightStateProvider;
+use App\State\InsertFlightStateProcessor;
 use App\State\UpdateFlightProcessor;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: FlightRepository::class)]
 #[ApiResource( // Déclaration de l'entité Flight comme ressource de l'API
@@ -62,7 +62,7 @@ use App\State\UpdateFlightProcessor;
                 'dateArrival' => new QueryParameter(
                     filter: new DateFilter(),
                     property: 'dateArrival'
-                )
+                ),
             ]
         ),
         // récuperer l'ensemble des ressources de type vol d'avion présent dans le serveur
@@ -82,25 +82,9 @@ use App\State\UpdateFlightProcessor;
             input: FlightRequestDto::class,
             processor: UpdateFlightProcessor::class // traitement personnalisé de mise à jour de vol à l'aide de son ID
         ),
-        new Delete() // supprimer une ressource vol d'avion à l'aide de son ID
+        new Delete(), // supprimer une ressource vol d'avion à l'aide de son ID
     ]
 )]
-// #[ApiFilter( // mise en place de filtre de recherche d'occurences avec une stratégie partielle 
-//     SearchFilter::class,
-//     properties: [
-//         'company' => 'partial'
-//     ]
-// )]
-// #[ApiFilter( // mise en place de filtre de dates
-//     DateFilter::class,
-//     properties: ['dateDeparture', 'dateArrival']
-// )]
-// #[ApiFilter(
-//     SearchFilter::class,
-//     properties: [
-//         'status.name' => 'exact'
-//     ]
-// )]
 class Flight
 {
     use DateTrait; // intégrer le trait des dates de créations et de mise à jour
@@ -110,13 +94,13 @@ class Flight
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    #[Assert\NotBlank(message: "Une date de départ doit être renseignée")]
-    private ?\DateTimeInterface $dateDeparture = null;
+    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: false)]
+    #[Assert\NotBlank(message: 'Une date de départ doit être renseignée')]
+    private \DateTimeInterface $dateDeparture;
 
     #[ORM\Column(type: Types::DATETIME_MUTABLE)]
     #[Assert\NotBlank(message: "Une date d'arrivée doit être renseignée")]
-    private ?\DateTimeInterface $dateArrival = null;
+    private \DateTimeInterface $dateArrival;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 6, scale: 2)]
     #[Assert\NotBlank(message: "Le prix d'une réservation est obligatoire")]
@@ -125,8 +109,7 @@ class Flight
         value: 10000,
         message: 'Le prix doit être inférieur à 10 000€'
     )]
-    private ?string $price = null;
-
+    private string $price;
 
     /**
      * @var Collection<int, Reservation>
@@ -135,12 +118,12 @@ class Flight
     private Collection $reservations;
 
     #[ORM\ManyToOne(inversedBy: 'flights')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     #[Assert\NotBlank(message: 'L\'avion utilisé pour le vol doit être renseigné')]
     private ?Airplane $airplane = null;
 
     #[ORM\ManyToOne(inversedBy: 'flights')]
-    #[ORM\JoinColumn(name: 'captain_id', referencedColumnName: 'id', nullable: false)]
+    #[ORM\JoinColumn(name: 'captain_id', referencedColumnName: 'id', nullable: true)]
     #[Assert\NotBlank(message: 'Le capitaine du vol doit être renseigné')]
     private ?Captain $captain = null;
 
@@ -151,28 +134,28 @@ class Flight
     private Collection $copilots;
 
     #[ORM\Column]
-    #[Assert\NotBlank(message: "Il est obligatoire de renseigner si le vol est direct ou non")]
-    private ?bool $isDirect = null;
+    #[Assert\NotBlank(message: 'Il est obligatoire de renseigner si le vol est direct ou non')]
+    private bool $isDirect;
 
     #[ORM\Column]
-    private ?bool $isCanceled = null;
+    private bool $isCanceled;
 
     #[ORM\Column]
-    private ?bool $isLate = null;
+    private bool $isLate;
 
     #[ORM\ManyToOne(inversedBy: 'flights')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Company $company = null;
+    private Company $company;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: "L'aéroport de départ est obligatoire")]
-    private ?Airport $airportDeparture = null;
+    private Airport $airportDeparture;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: "L'aéroport d'arrivée est obligatoire")]
-    private ?Airport $airportArrival = null;
+    private Airport $airportArrival;
 
     /**
      * @var Collection<int, Stop>
@@ -182,7 +165,7 @@ class Flight
 
     #[ORM\ManyToOne(inversedBy: 'flights')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Status $status = null;
+    private Status $status;
 
     public function __construct()
     {
@@ -220,7 +203,7 @@ class Flight
             }
         }
 
-        if (!$this->reservations->contains($reservation)) {
+        if (! $this->reservations->contains($reservation)) {
             $this->reservations->add($reservation);
             $reservation->setFlight($this);
         }
@@ -230,12 +213,7 @@ class Flight
 
     public function removeReservation(Reservation $reservation): static
     {
-        if ($this->reservations->removeElement($reservation)) {
-            // set the owning side to null (unless already changed)
-            if ($reservation->getFlight() === $this) {
-                $reservation->setFlight(null);
-            }
-        }
+        $this->reservations->removeElement($reservation);
 
         return $this;
     }
@@ -243,7 +221,7 @@ class Flight
     /**
      * Get the value of dateDeparture
      */
-    public function getDateDeparture()
+    public function getDateDeparture(): \DateTimeInterface
     {
         return $this->dateDeparture;
     }
@@ -263,7 +241,7 @@ class Flight
     /**
      * Get the value of dateArrival
      */
-    public function getDateArrival()
+    public function getDateArrival(): \DateTimeInterface
     {
         return $this->dateArrival;
     }
@@ -279,7 +257,6 @@ class Flight
 
         return $this;
     }
-
 
     public function getAirplane(): ?Airplane
     {
@@ -315,7 +292,7 @@ class Flight
 
     public function addCopilot(Copilot $copilot): static
     {
-        if (!$this->copilots->contains($copilot)) {
+        if (! $this->copilots->contains($copilot)) {
             $this->copilots->add($copilot);
         }
 
@@ -329,7 +306,7 @@ class Flight
         return $this;
     }
 
-    public function isDirect(): ?bool
+    public function isDirect(): bool
     {
         return $this->isDirect;
     }
@@ -341,7 +318,7 @@ class Flight
         return $this;
     }
 
-    public function isCanceled(): ?bool
+    public function isCanceled(): bool
     {
         return $this->isCanceled;
     }
@@ -353,7 +330,7 @@ class Flight
         return $this;
     }
 
-    public function isLate(): ?bool
+    public function isLate(): bool
     {
         return $this->isLate;
     }
@@ -365,36 +342,36 @@ class Flight
         return $this;
     }
 
-    public function getCompany(): ?Company
+    public function getCompany(): Company
     {
         return $this->company;
     }
 
-    public function setCompany(?Company $company): static
+    public function setCompany(Company $company): static
     {
         $this->company = $company;
 
         return $this;
     }
 
-    public function getAirportDeparture(): ?Airport
+    public function getAirportDeparture(): Airport
     {
         return $this->airportDeparture;
     }
 
-    public function setAirportDeparture(?Airport $airportDeparture): static
+    public function setAirportDeparture(Airport $airportDeparture): static
     {
         $this->airportDeparture = $airportDeparture;
 
         return $this;
     }
 
-    public function getAirportArrival(): ?Airport
+    public function getAirportArrival(): Airport
     {
         return $this->airportArrival;
     }
 
-    public function setAirportArrival(?Airport $airportArrival): static
+    public function setAirportArrival(Airport $airportArrival): static
     {
         $this->airportArrival = $airportArrival;
 
@@ -411,7 +388,7 @@ class Flight
 
     public function addStop(Stop $stop): static
     {
-        if (!$this->stops->contains($stop)) {
+        if (! $this->stops->contains($stop)) {
             $this->stops->add($stop);
             $stop->setFlight($this);
         }
@@ -421,17 +398,12 @@ class Flight
 
     public function removeStop(Stop $stop): static
     {
-        if ($this->stops->removeElement($stop)) {
-            // set the owning side to null (unless already changed)
-            if ($stop->getFlight() === $this) {
-                $stop->setFlight(null);
-            }
-        }
+        $this->stops->removeElement($stop);
 
         return $this;
     }
 
-    public function getPrice(): ?string
+    public function getPrice(): string
     {
         return $this->price;
     }
@@ -443,12 +415,12 @@ class Flight
         return $this;
     }
 
-    public function getStatus(): ?Status
+    public function getStatus(): Status
     {
         return $this->status;
     }
 
-    public function setStatus(?Status $status): static
+    public function setStatus(Status $status): static
     {
         $this->status = $status;
 

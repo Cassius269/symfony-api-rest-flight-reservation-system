@@ -3,10 +3,10 @@
 namespace App\Entity;
 
 use App\Entity\Trait\DateTrait;
+use App\Repository\StopRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use App\Repository\StopRepository;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: StopRepository::class)]
@@ -22,26 +22,26 @@ class Stop
 
     #[ORM\Column]
     #[Assert\NotBlank(message: 'La date de départ départ est obligatoire')]
-    #[Assert\DateTime(message: "La date doit être au format Y-m-d H:i:s")]
-    private ?\DateTime $dateDeparture = null;
+    #[Assert\DateTime(message: 'La date doit être au format Y-m-d H:i:s')]
+    private \DateTime $dateDeparture;
 
     #[ORM\Column]
     #[Assert\NotBlank(message: 'La date d\'arrivée départ est obligatoire')]
-    #[Assert\DateTime(message: "La date doit être au format Y-m-d H:i:s")]
-    private ?\DateTime $dateArrival = null;
+    #[Assert\DateTime(message: 'La date doit être au format Y-m-d H:i:s')]
+    private \DateTime $dateArrival;
 
     #[ORM\ManyToOne(inversedBy: 'stops')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: 'Le vol associé à l\'escale est obligatoire')]
-    private ?Flight $flight = null;
+    private Flight $flight;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotBlank(message: 'L\'aéroport d\'arrivée départ est obligatoire')]
-    private ?Airport $airportArrival = null;
+    private Airport $airportArrival;
 
     #[ORM\Column]
-    private ?int $orderFlight = null;
+    private int $orderFlight;
 
     /**
      * @var Collection<int, Reservation>
@@ -59,7 +59,7 @@ class Stop
         return $this->id;
     }
 
-    public function getDateDeparture(): ?\DateTime
+    public function getDateDeparture(): \DateTime
     {
         return $this->dateDeparture;
     }
@@ -71,7 +71,7 @@ class Stop
         return $this;
     }
 
-    public function getDateArrival(): ?\DateTime
+    public function getDateArrival(): \DateTime
     {
         return $this->dateArrival;
     }
@@ -83,24 +83,24 @@ class Stop
         return $this;
     }
 
-    public function getFlight(): ?Flight
+    public function getFlight(): Flight
     {
         return $this->flight;
     }
 
-    public function setFlight(?Flight $flight): static
+    public function setFlight(Flight $flight): static
     {
         $this->flight = $flight;
 
         return $this;
     }
 
-    public function getAirportArrival(): ?Airport
+    public function getAirportArrival(): Airport
     {
         return $this->airportArrival;
     }
 
-    public function setAirportArrival(?Airport $airportArrival): static
+    public function setAirportArrival(Airport $airportArrival): static
     {
         $this->airportArrival = $airportArrival;
 
@@ -129,7 +129,7 @@ class Stop
 
     public function addReservation(Reservation $reservation): static
     {
-        if (!$this->reservation->contains($reservation)) {
+        if (! $this->reservation->contains($reservation)) {
             $this->reservation->add($reservation);
         }
 

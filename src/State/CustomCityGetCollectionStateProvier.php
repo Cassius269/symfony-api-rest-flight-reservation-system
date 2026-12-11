@@ -2,36 +2,44 @@
 
 namespace App\State;
 
-use App\Dto\CityResponseDto;
-use App\Repository\CityRepository;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
-use ApiPlatform\State\Pagination\ArrayPaginator;
+use App\Dto\CityResponseDto;
+use App\Entity\City;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ * @implements ProviderInterface<CityResponseDto>
+ */
 class CustomCityGetCollectionStateProvier implements ProviderInterface
 {
     // Injection de dépendances
+    /**
+     * @param ProviderInterface<City> $providerInterface
+     */
     public function __construct(
-        private CityRepository $cityRepository,
         #[Autowire(service: 'api_platform.doctrine.orm.state.collection_provider')]
-        private ProviderInterface $providerInterface
-    ) {}
+        private readonly ProviderInterface $providerInterface
+    ) {
+    }
 
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
+    /**
+     * @return array<CityResponseDto>
+     */
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
         // Rechercher toutes les villes
         $data = $this->providerInterface->provide($operation, $uriVariables, $context);
 
-        if (!$data) {
+        if (! $data) {
             throw new NotFoundHttpException('Aucune destination trouvée');
         }
 
         $results = [];
 
         foreach ($data as $city) {
-            $cityDto = new CityResponseDto;
+            $cityDto = new CityResponseDto();
             $cityDto->id = $city->getId();
             $cityDto->name = $city->getName();
             $cityDto->zipCode = $city->getZipCode();

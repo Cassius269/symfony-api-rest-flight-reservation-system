@@ -20,6 +20,7 @@ class Manager extends User
     {
         $this->company = new ArrayCollection();
     }
+
     /**
      * @return Collection<int, CompanyManager>
      */
@@ -30,7 +31,7 @@ class Manager extends User
 
     public function addCompany(CompanyManager $company): static
     {
-        if (!$this->company->contains($company)) {
+        if (! $this->company->contains($company)) {
             $this->company->add($company);
             $company->setManager($this);
         }

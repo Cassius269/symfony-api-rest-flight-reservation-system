@@ -2,27 +2,33 @@
 
 namespace App\State;
 
-use App\Dto\CityResponseDto;
 use ApiPlatform\Metadata\Operation;
-use App\Repository\FlightRepository;
-use App\Dto\AvailableFlightResponseDto;
 use ApiPlatform\State\ProviderInterface;
+use App\Dto\AvailableFlightResponseDto;
+use App\Dto\CityResponseDto;
+use App\Repository\FlightRepository;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+/**
+ * @implements ProviderInterface<AvailableFlightResponseDto>
+ */
 class CustomGetCollectionAvailableFlightsProvider implements ProviderInterface
 {
     // Injection de dépendances
     public function __construct(
-        private FlightRepository $flightRepository
-    ) {}
+        private readonly FlightRepository $flightRepository
+    ) {
+    }
 
-
-    public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
+    /**
+     * @return list<AvailableFlightResponseDto>
+     */
+    public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        // Rechercher tous les vols disponibles 
+        // Rechercher tous les vols disponibles
         $availableFlights = $this->flightRepository->findAvailableFlights();
 
-        if (!$availableFlights) {
+        if (! $availableFlights) {
             throw new NotFoundHttpException('Aucun vol disponible trouvé');
         }
 
@@ -34,14 +40,13 @@ class CustomGetCollectionAvailableFlightsProvider implements ProviderInterface
 
             // dd($flight);
             $cityDepartureDto = new CityResponseDto();
-            $cityDepartureDto->name = $flight["airportDeparture"];
+            $cityDepartureDto->name = $flight['airportDeparture'];
 
             $cityArrivalDto = new CityResponseDto();
-            $cityArrivalDto->name = $flight["airportArrival"];
+            $cityArrivalDto->name = $flight['airportArrival'];
 
             $flightDto->cityDeparture = $cityDepartureDto;
             $flightDto->cityArrival = $cityArrivalDto;
-
 
             $flightDto->dateDeparture = $flight['dateDeparture'];
             $flightDto->dateArrival = $flight['dateArrival'];

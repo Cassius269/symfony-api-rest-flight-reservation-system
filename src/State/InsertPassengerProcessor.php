@@ -7,25 +7,29 @@ use ApiPlatform\State\ProcessorInterface;
 use ApiPlatform\Validator\ValidatorInterface;
 use App\Entity\Passenger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 // Ce processor n'utilise pas de DTO, il utilise directement l'entité, ensuite les groupes de sérialisation pour choisir les champs exposés à l'affichage du résultat
+
+/**
+ * @implements ProcessorInterface<Passenger, Passenger>
+ */
 class InsertPassengerProcessor implements ProcessorInterface
 {
+    /**
+     * @param ProcessorInterface<Passenger, Passenger> $processor
+     */
     public function __construct(
-        private UserPasswordHasherInterface $passwordHasher,
+        private readonly UserPasswordHasherInterface $passwordHasher,
         #[Autowire(service: 'api_platform.doctrine.orm.state.persist_processor')]
-        private ProcessorInterface $processor,
-        private ValidatorInterface $validator
-    ) {}
+        private readonly ProcessorInterface $processor,
+        private readonly ValidatorInterface $validator
+    ) {
+    }
 
-    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): object
+    public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Passenger
     {
         // dd($data);
-        if (!$data instanceof Passenger) {
-            throw new \InvalidArgumentException('L\'objet reccueilli n\'est pas une instance de la classe Passenger');
-        }
 
         // Hasher le mot de passe du nouveau passager
         $hashedPassword = $this->passwordHasher->hashPassword(
@@ -46,20 +50,7 @@ class InsertPassengerProcessor implements ProcessorInterface
         $context['groups'] = ['passenger:read'];
 
         // Vérifier les contraintes de validation des données
-        $errors = $this->validator->validate($data);
-
-        if (count($errors) > 0) { // s'il y a des erreurs trouvées 
-            $errorMessages = [];
-
-            // Générer une erreur 400 (= "bad request") avec les messages d'erreur détaillés 
-            foreach ($errors as $error) {
-                if ($error->getPropertyPath() != "createdAt") {
-                    $errorMessages[$error->getPropertyPath()][] = $error->getMessage();
-                }
-            }
-
-            throw new BadRequestHttpException(json_encode($errorMessages));
-        }
+        $this->validator->validate($data);
 
         return $this->processor->process($data, $operation, $uriVariables, $context);
     }

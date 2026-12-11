@@ -2,30 +2,30 @@
 
 namespace App\Entity;
 
-use App\Dto\CityRequestDto;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Patch;
-use App\Entity\Trait\DateTrait;
-use ApiPlatform\Metadata\Delete;
-use App\State\CityStateProvider;
-use Doctrine\ORM\Mapping as ORM;
-use App\State\CityStateProcessor;
-use App\Repository\CityRepository;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use Doctrine\Common\Collections\Collection;
-use Doctrine\Common\Collections\ArrayCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Dto\CityRequestDto;
+use App\Entity\Trait\DateTrait;
+use App\Repository\CityRepository;
+use App\State\CityStateProcessor;
+use App\State\CityStateProvider;
 use App\State\CustomCityGetCollectionStateProvier;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: CityRepository::class)]
 #[ApiResource(
     security: "is_granted('ROLE_ADMIN')", // seul un utilisateur au rôle Admin peut avoir accès à toutes les opérations d'une ressource
     operations: [
-        new Post( // enregistrer une nouvelle ressource City sur le serveur 
+        new Post( // enregistrer une nouvelle ressource City sur le serveur
             processor: CityStateProcessor::class, // liaison du processor (traitement) avec l'entité
             input: CityRequestDto::class // utilisation d'un Dto plutôt que l'entité pour séparer les responsabilités
         ),
@@ -34,14 +34,14 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
         ),
         new GetCollection( // récuperer l'ensemble des ressources City présentes dans le serveur
             paginationEnabled: true, // pagination de la data activée par défaut
-            paginationItemsPerPage: 20,  // définir le nombre de ressources villes à afficher par page, 
+            paginationItemsPerPage: 20, // définir le nombre de ressources villes à afficher par page,
             paginationClientEnabled: true, // donner la possibilité au client de choisir l'activation de la pagination
-            paginationClientItemsPerPage: true, // donner la possibilité au client de choisir le nombre d'objets ressources par page, 
+            paginationClientItemsPerPage: true, // donner la possibilité au client de choisir le nombre d'objets ressources par page,
             provider: CustomCityGetCollectionStateProvier::class,
             security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_PASSENGER')", // seuls des utilisateurs au rôle Admin ou Passager peut avoir accès à l'endpoint de récupération de toutes les ressources de type City
         ),
         new Delete(), // supprimer une ressource City à l'aide de son ID
-        new Patch() // modifier une ressource City à l'aide de son ID
+        new Patch(), // modifier une ressource City à l'aide de son ID
     ]
 )]
 #[UniqueEntity( // mettre une contrainte d'unicité sur le nom, le code postal (s'il y en a), le pays d'une ville pour éviter les villes doublons
@@ -65,13 +65,13 @@ class City
     )]
     #[Assert\NotBlank(message: 'Le nom d\'une ville est obligatoire')]
     #[Groups(['flight:read'])]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\ManyToOne(inversedBy: 'cities')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['flight:read'])]
-    private ?Country $country = null;
-
+    #[Assert\NotBlank(message: 'Le nom d\'une ville est obligatoire')]
+    private Country $country;
 
     #[ORM\Column(length: 10, nullable: true)]
     private ?string $zipCode = null;
@@ -92,7 +92,7 @@ class City
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
@@ -116,7 +116,6 @@ class City
         return $this;
     }
 
-
     public function getZipCode(): ?string
     {
         return $this->zipCode;
@@ -139,7 +138,7 @@ class City
 
     public function addAirport(Airport $airport): static
     {
-        if (!$this->airports->contains($airport)) {
+        if (! $this->airports->contains($airport)) {
             $this->airports->add($airport);
             $airport->setCity($this);
         }
