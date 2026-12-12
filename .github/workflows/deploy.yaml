@@ -17,6 +17,22 @@ jobs:
         needs: [tests]
         runs-on: ubuntu-latest
         steps:
+            - name: Validate deployment secrets
+              env:
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+                  SSH_USER: ${{ secrets.SSH_USER }}
+                  SSH_KEY: ${{ secrets.SSH_KEY }}
+              run: |
+                  missing=()
+                  for secret in SSH_HOST SSH_USER SSH_KEY; do
+                      if [ -z "${!secret}" ]; then
+                          missing+=("$secret")
+                      fi
+                  done
+                  if [ "${#missing[@]}" -gt 0 ]; then
+                      printf '::error::Missing required GitHub Actions secrets: %s\n' "${missing[*]}"
+                      exit 1
+                  fi
             - name: execute ssh command
               uses: appleboy/ssh-action@v1.2.0
               with:
