@@ -93,9 +93,9 @@
         ],
         "app:code-quality": [
             "./vendor/bin/ecs check",
-            "bin/console lint:yaml config --parse-tags",
-            "bin/console lint:twig templates",
-            "bin/console lint:container",
+            "php bin/console lint:yaml config --parse-tags",
+            "php bin/console lint:twig templates",
+            "php bin/console lint:container",
             "./vendor/bin/phpstan analyse --memory-limit=-1",
             "./vendor/bin/rector --dry-run"
         ]
